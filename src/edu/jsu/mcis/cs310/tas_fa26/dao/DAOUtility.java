@@ -75,28 +75,12 @@ public final class DAOUtility {
 
         return Jsoner.serialize(jsonArray);
     }
-  
+
 public static String getPunchListPlusTotalsAsJSON(ArrayList<Punch> punchlist, Shift shift) {
 
     ArrayList<HashMap<String, String>> jsonData = new ArrayList<>();
 
-<<<<<<< HEAD
-//code above by Brayden H.
-// down here is Mike
-    public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift shift) {
-        int totalMinutes = 0;
-        LocalDateTime clockInTime = null;
-        boolean hasLunchStart = false;
-        boolean hasLunchStop = false;
 
-        for (Punch punch : dailypunchlist) {
-            LocalDateTime timestamp = punch.getAdjustedtimestamp();
-            if (timestamp == null) {
-                timestamp = punch.getOriginaltimestamp();
-            }
-            switch (punch.getPunchtype()) {
-=======
-    
     for (Punch p : punchlist) {
 
         HashMap<String, String> punchData = new HashMap<>();
@@ -112,11 +96,11 @@ public static String getPunchListPlusTotalsAsJSON(ArrayList<Punch> punchlist, Sh
         jsonData.add(punchData);
     }
 
-    
+
     int totalMinutes = calculateTotalMinutes(punchlist, shift);
     double absenteeism = calculateAbsenteeism(punchlist, shift);
 
-    
+
     HashMap<String, Object> json = new HashMap<>();
 
     json.put("absenteeism", String.format("%.2f%%", absenteeism));
@@ -125,44 +109,64 @@ public static String getPunchListPlusTotalsAsJSON(ArrayList<Punch> punchlist, Sh
 
     return Jsoner.serialize(json);
 }
-   
+
 public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift shift) {
->>>>>>> 3c9dfbabdb7506f802ce044f27660d50b052a1aa
 
-                case CLOCK_IN:
-                    clockInTime = timestamp;
+    int totalMinutes = 0;
+    LocalDateTime clockInTime = null;
 
-                    if (punch.getAdjustmenttype() == PunchAdjustmentType.LUNCH_STOP) {
-                        hasLunchStop = true;
-                    }
+    boolean hasLunchStart = false;
+    boolean hasLunchStop = false;
 
-                    break;
+    for (Punch punch : dailypunchlist) {
 
-                case CLOCK_OUT:
-                    if (clockInTime != null) {
-                        totalMinutes += (int) Duration.between(clockInTime, timestamp).toMinutes();
-                        clockInTime = null;
-                    }
-                    if (punch.getAdjustmenttype() == PunchAdjustmentType.LUNCH_START) {
-                        hasLunchStart = true; }
-                    break;
-                case TIME_OUT:
-                    clockInTime = null;
-                    break;
-            }
+        LocalDateTime timestamp = punch.getAdjustedtimestamp();
+
+        if (timestamp == null) {
+            timestamp = punch.getOriginaltimestamp();
         }
-        if (totalMinutes > shift.getLunchthreshold()&& !(hasLunchStart && hasLunchStop))
-        {totalMinutes -= shift.getLunchduration();  }
-        return Math.max(totalMinutes, 0);
+
+        switch (punch.getPunchtype()) {
+
+            case CLOCK_IN:
+                clockInTime = timestamp;
+
+                if (punch.getAdjustmenttype() == PunchAdjustmentType.LUNCH_STOP) {
+                    hasLunchStop = true;
+                }
+
+                break;
+
+            case CLOCK_OUT:
+                if (clockInTime != null) {
+                    totalMinutes += (int) Duration.between(
+                            clockInTime, timestamp
+                    ).toMinutes();
+
+                    clockInTime = null;
+                }
+
+                if (punch.getAdjustmenttype() == PunchAdjustmentType.LUNCH_START) {
+                    hasLunchStart = true;
+                }
+
+                break;
+
+            case TIME_OUT:
+                // Do not count time-out intervals as worked time.
+                
+                clockInTime = null;
+                break;
+        }
+    }
+    if (totalMinutes > shift.getLunchthreshold()
+            && !(hasLunchStart && hasLunchStop)) {
+
+        totalMinutes -= shift.getLunchduration();
     }
 
-<<<<<<< HEAD
-    }
-=======
     return Math.max(totalMinutes, 0);
     }
 }
 
 //code above by Brayden H. and Jeremiah Brand
-
->>>>>>> 3c9dfbabdb7506f802ce044f27660d50b052a1aa

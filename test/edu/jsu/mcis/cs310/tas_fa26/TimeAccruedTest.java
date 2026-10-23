@@ -137,7 +137,8 @@ public class TimeAccruedTest {
         
         assertEquals(300, m);
     }
-        @Test
+        
+    @Test
     public void testMinutesAccruedShift3Weekday() {
         
         PunchDAO punchDAO = daoFactory.getPunchDAO();
@@ -166,5 +167,4 @@ public class TimeAccruedTest {
         assertEquals(540, m);
 
     }
-
 }
